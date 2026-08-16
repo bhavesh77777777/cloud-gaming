@@ -1,57 +1,15 @@
-const games = [
-  {name:"Sky Racers", category:"Racing", icon:"🏎️", desc:"Fast browser-ready racing prototype."},
-  {name:"Neon Arena", category:"Action", icon:"⚡", desc:"Arcade action built for quick matches."},
-  {name:"Kingdom Tactics", category:"Strategy", icon:"♟️", desc:"Plan, build and outsmart your opponent."},
-  {name:"Pixel Quest", category:"Arcade", icon:"🕹️", desc:"A classic-style adventure prototype."},
-  {name:"Galaxy Run", category:"Action", icon:"🚀", desc:"Explore a colorful space adventure."},
-  {name:"Drift City", category:"Racing", icon:"🏁", desc:"Drift through a futuristic city."}
-];
-
-const grid = document.getElementById("gamesGrid");
-const search = document.getElementById("search");
-const filters = document.getElementById("filters");
-const modal = document.getElementById("modal");
-const modalContent = document.getElementById("modalContent");
-
-function render() {
-  const active = document.querySelector(".filter.active").dataset.category;
-  const q = search.value.trim().toLowerCase();
-  const result = games.filter(g =>
-    (active === "All" || g.category === active) &&
-    (g.name.toLowerCase().includes(q) || g.category.toLowerCase().includes(q))
-  );
-  grid.innerHTML = result.length ? result.map((g,i)=>`
-    <article class="game">
-      <div class="cover">${g.icon}</div>
-      <div class="game-body">
-        <h3>${g.name}</h3>
-        <p>${g.category} • Cloud-ready prototype</p>
-        <button class="play" onclick="playGame(${games.indexOf(g)})">▶ Play</button>
-      </div>
-    </article>`).join("") :
-    "<p>No games found.</p>";
-}
-function playGame(i) {
-  const g = games[i];
-  modalContent.innerHTML = `
-    <p class="eyebrow">CLOUD LAUNCHER</p>
-    <h2>${g.icon} ${g.name}</h2>
-    <p>${g.desc}</p>
-    <p style="color:#6db6ff">This starter build is ready for the next step: connecting a real cloud gaming server and streaming the game to this page.</p>
-    <button class="primary-btn" onclick="closeModal()">Back to library</button>`;
-  modal.classList.remove("hidden");
-}
-function closeModal(){modal.classList.add("hidden")}
-filters.addEventListener("click",e=>{
-  if(!e.target.matches(".filter")) return;
-  document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
-  e.target.classList.add("active"); render();
-});
-search.addEventListener("input",render);
-document.getElementById("closeModal").onclick=closeModal;
-modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
-document.getElementById("loginBtn").onclick=()=>{
-  modalContent.innerHTML="<p class='eyebrow'>ACCOUNT</p><h2>Sign in</h2><p>Accounts will be connected to the cloud database in the next stage.</p><button class='primary-btn' onclick='closeModal()'>OK</button>";
-  modal.classList.remove("hidden");
-};
+const games=[
+{name:"Space Clicker",cat:"Arcade",icon:"🚀",type:"click",desc:"Click the rocket 30 times."},
+{name:"Dodge Blocks",cat:"Arcade",icon:"🟦",type:"dodge",desc:"Use ← → and avoid falling blocks."},
+{name:"Mini Racer",cat:"Racing",icon:"🏎️",type:"race",desc:"Use ← → and avoid traffic."}];
+const list=document.getElementById("list"),search=document.getElementById("search"),modal=document.getElementById("modal"),game=document.getElementById("game");
+function render(){let cat=document.querySelector(".active").dataset.cat,q=search.value.toLowerCase();list.innerHTML=games.filter(x=>(cat=="All"||x.cat==cat)&&x.name.toLowerCase().includes(q)).map((x,i)=>`<article class="card"><div class="cover">${x.icon}</div><div class="body"><h3>${x.name}</h3><p>${x.desc}</p><button class="play" onclick="start(${i})">▶ Play now</button></div></article>`).join("")}
+document.querySelector(".filters").onclick=e=>{if(!e.target.dataset.cat)return;document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));e.target.classList.add("active");render()};search.oninput=render;
+document.getElementById("close").onclick=()=>{modal.classList.add("hidden");game.innerHTML=""};
+function open(s){game.innerHTML=s;modal.classList.remove("hidden")}
+function start(i){let g=games[i];if(g.type=="click")clicker();else canvasGame(g.type)}
+function clicker(){let n=0;open(`<h2>🚀 Space Clicker</h2><p class="center">Score: <b id="score">0</b> / 30</p><button id="rocket" style="display:block;margin:100px auto;font-size:90px;background:none;border:0;cursor:pointer">🚀</button>`);document.getElementById("rocket").onclick=()=>{document.getElementById("score").textContent=++n;if(n>=30)document.getElementById("rocket").outerHTML='<h2 class="center">🎉 You won!</h2>'}}
+function canvasGame(type){open(`<h2>${type=="dodge"?"🟦 Dodge Blocks":"🏎️ Mini Racer"}</h2><p class="center">Use the LEFT and RIGHT arrow keys.</p><canvas id="c" width="700" height="400"></canvas><p class="center" id="sc">Score: 0</p>`);let c=document.getElementById("c"),x=330,y=330,score=0,over=false,items=[],keys={};document.onkeydown=e=>{keys[e.key]=1;if(over&&e.code=="Space"){over=false;items=[];score=0}};document.onkeyup=e=>keys[e.key]=0;let ctx=c.getContext("2d");
+function loop(){ctx.fillStyle="#111";ctx.fillRect(0,0,700,400);if(type=="race"){ctx.fillStyle="#444";ctx.fillRect(180,0,340,400)}if(keys.ArrowLeft)x-=6;if(keys.ArrowRight)x+=6;x=Math.max(type=="race"?185:0,Math.min(type=="race"?475:660,x));ctx.fillStyle="#2387ff";ctx.fillRect(x,y,40,40);
+if(!over){if(Math.random()<.035)items.push({x:Math.random()*(type=="race"?300:660)+(type=="race"?190:0),y:-30});items.forEach(a=>{a.y+=4;ctx.fillStyle="#ff4d6d";ctx.fillRect(a.x,a.y,40,40);if(x<a.x+40&&x+40>a.x&&y<a.y+40&&y+40>a.y)over=true});items=items.filter(a=>a.y<420);score++;document.getElementById("sc").textContent="Score: "+Math.floor(score/10)}else{ctx.fillStyle="white";ctx.font="38px system-ui";ctx.fillText("Game Over",260,190);ctx.font="16px system-ui";ctx.fillText("Press SPACE to restart",270,220)}requestAnimationFrame(loop)}loop()}
 render();
